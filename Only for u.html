@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Only For You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { color-scheme: dark; }
+
+        body {
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            color: #e0e0e0;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px; 
+            box-sizing: border-box;
+            text-align: center;
+            overflow-y: auto; 
+            overflow-x: hidden;
+        }
+
+        /* --- FIX GLITCH BINTANG (CLEAN START) --- */
+        #stars-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            /* Paksa mulai dari luar layar agar tidak ada glitch di tengah */
+            top: -100px;
+            right: -100px;
+            width: 4px;
+            height: 4px;
+            forced-color-adjust: none;
+            background: #ffffff !important;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ffffff, 0 0 20px #ffffff !important;
+            will-change: transform;
+            opacity: 0; /* Sembunyi sampai animasi jalan */
+            animation: animateStar 3s linear infinite;
+        }
+
+        .star::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 200px;
+            height: 1px;
+            forced-color-adjust: none;
+            background: linear-gradient(90deg, #ffffff, transparent) !important;
+        }
+
+        @keyframes animateStar {
+            0% { transform: rotate(315deg) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: rotate(315deg) translateX(-1200px); opacity: 0; }
+        }
+
+        /* Variasi Posisi & Delay agar seimbang di layar HP */
+        .star:nth-child(1) { top: 0%; right: 0%; animation-delay: 0s; }
+        .star:nth-child(2) { top: 10%; right: 20%; animation-delay: 0.8s; animation-duration: 4s; }
+        .star:nth-child(3) { top: 30%; right: 10%; animation-delay: 1.5s; animation-duration: 2.5s; }
+        .star:nth-child(4) { top: 5%; right: 40%; animation-delay: 2.2s; }
+        .star:nth-child(5) { top: 20%; right: 60%; animation-delay: 3s; animation-duration: 3.5s; }
+        .star:nth-child(6) { top: 0%; right: 80%; animation-delay: 3.8s; }
+
+        .container { 
+            width: 100%; 
+            max-width: 450px; 
+            margin: auto;
+            position: relative;
+            z-index: 2;
+        }
+        
+        #terminal-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            margin-bottom: 25px;
+            color: #00d2ff;
+            text-align: left;
+            min-height: 160px;
+            line-height: 1.4;
+            text-shadow: 0 0 5px rgba(0, 210, 255, 0.4);
+        }
+
+        button {
+            background: rgba(0, 210, 255, 0.1);
+            border: 1px solid #00d2ff;
+            color: #00d2ff;
+            padding: 18px 35px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+            transition: all 0.4s ease;
+        }
+
+        #final-message {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeInSlow 2.5s ease-in;
+            padding-bottom: 60px; 
+        }
+
+        .slideshow-container {
+            width: 100%;
+            height: 450px; 
+            position: relative;
+            margin-bottom: 30px;
+            border-radius: 25px;
+            overflow: hidden;
+            background-color: rgba(0,0,0,0.4);
+            border: 1px solid rgba(0, 210, 255, 0.3);
+        }
+        .mySlides { display: none; width: 100%; height: 100%; }
+        .mySlides img { width: 100%; height: 100%; object-fit: contain; }
+
+        .message-content {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            line-height: 1.8;
+            color: #ffffff;
+        }
+
+        .highlight { 
+            color: #00d2ff; 
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5em;
+        }
+        
+        .cursive-title {
+            font-family: 'Dancing Script', cursive;
+            color: #00d2ff;
+            font-size: 2.3em;
+            margin: 25px 0;
+            text-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
+        }
+
+        @keyframes fadeInSlow { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        #music-btn {
+            display: none;
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: rgba(0, 210, 255, 0.3);
+            border-radius: 50%;
+            padding: 12px;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 22px;
+            backdrop-filter: blur(5px);
+        }
+        .system-footer {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 10px; 
+            color: rgba(255,255,255,0.3); 
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container">
+        <div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div>
+    </div>
+
+    <audio id="myAudio" loop preload="auto">
+        <source src="https://files.catbox.moe/olkrlj.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        <div id="terminal-text"></div>
+        <button id="btn-start" onclick="startSequence()">✨ Only For You 🔐💖</button>
+        
+        <div id="final-message">
+            <div class="slideshow-container">
+                <div class="mySlides"><img src="https://lh3.googleusercontent.com/d/11EAT0YmW4r4_oFU_YL6GtxhD8QYFxeZR"></div>
+                <div class="mySlides"><img src="https://lh3.googleusercontent.com/d/1JB3imece3-EhaeSSbssTUgGqA_V83VFm"></div>
+                <div class="mySlides"><img src="https://lh3.googleusercontent.com/d/1fV-Ll8CXnrlpVHXRyXgk1Gr-xjgv3Cox"></div>
+                <div class="mySlides"><img src="https://lh3.googleusercontent.com/d/1vhR0BhRxt5VvVFYc_UBqFlltWhJFbO2H"></div>
+                <div class="mySlides"><img src="https://lh3.googleusercontent.com/d/1iH8jdbicRGXEuXNDHIRf0VlksrbHQP8v"></div>
+            </div>
+            
+            <div class="message-content">
+                <p>Dalam sebuah sistem, <span class="highlight">bagian penutup</span> adalah yang memastikan semuanya berjalan sempurna.</p>
+                <p>Aku sengaja menunggu di detik-detik terakhir ini karena aku ingin menjadi bagian yang paling akhir dan sempurna yang akan senantiasa melengkapi harimu baik mulai hari ini hingga masa depan nanti.</p>
+                <p>Semoga semua doa yang kamu terima hari ini <span class="highlight">'terkunci' rapat</span> dan menjadi kenyataan.</p>
+                
+                <h3 class="cursive-title">Selamat ulang tahun, Sayangkuuuuuu. 🤍</h3>
+            </div>
+            <p class="system-footer">EXECUTED WITH LOVE BY AJEEEE | SEMOGA KAMU SUKA KADO KECIL DARIKU INI YAAA!
+        </div>
+    </div>
+
+    <div id="music-btn" onclick="toggleMusic()">🎵</div>
+
+    <script>
+        let slideIndex = 0;
+        const audio = document.getElementById('myAudio');
+
+        function startSequence() {
+            document.getElementById('btn-start').style.display = 'none';
+            typeLog();
+        }
+
+        function typeLog() {
+            const logs = [
+                "> initializing_final_component.exe...",
+                "> loading_romance_module... [OK]",
+                "> connecting_audio_stream... [CONNECTED]",
+                "> syncing_with_midnight_clock...",
+                "> status: all systems ready.",
+                "> Final_Command: Be the last one for her.",
+                "> Executing concluding sequence..."
+            ];
+            let i = 0;
+            let terminal = document.getElementById('terminal-text');
+            let interval = setInterval(() => {
+                terminal.innerHTML += logs[i] + "<br>";
+                i++;
+                if (i >= logs.length) {
+                    clearInterval(interval);
+                    setTimeout(showFinal, 1000);
+                }
+            }, 800);
+        }
+
+        function showFinal() {
+            document.getElementById('terminal-text').style.display = 'none';
+            document.getElementById('final-message').style.display = 'flex';
+            document.getElementById('music-btn').style.display = 'block';
+            audio.play().catch(e => console.log("Audio play blocked"));
+            showSlides();
+        }
+
+        function showSlides() {
+            let slides = document.getElementsByClassName("mySlides");
+            for (let i = 0; i < slides.length; i++) { slides[i].style.display = "none"; }
+            slideIndex++;
+            if (slideIndex > slides.length) {slideIndex = 1}
+            slides[slideIndex-1].style.display = "block";
+            setTimeout(showSlides, 3000); 
+        }
+
+        function toggleMusic() {
+            if (audio.paused) { 
+                audio.play(); 
+                document.getElementById('music-btn').innerHTML = "🔊"; 
+            } else { 
+                audio.pause(); 
+                document.getElementById('music-btn').innerHTML = "🔇"; 
+            }
+        }
+    </script>
+</body>
+</html>
